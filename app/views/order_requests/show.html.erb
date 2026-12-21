@@ -1,0 +1,173 @@
+<div class="page-container">
+
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">КАБИНЕТ ПОКУПАТЕЛЯ</span>
+      <h1>Заявка № <%= @order_request.number %></h1>
+      <p class="page-description">
+        Информация о ходе обработки вашей заявки
+      </p>
+    </div>
+  </header>
+
+  <section class="status-grid">
+
+    <div class="info-card">
+      <span class="card-label">Статус обработки</span>
+
+      <span class="status-badge status-processing">
+        <%= t("enums.order_request.processing_status.#{@order_request.processing_status}") %>
+      </span>
+
+      <% if @order_request.processing_status == "offer_prepared" && @order_request.pending_items_count > 0 %>
+        <p class="card-hint">
+          Предложение подготовлено частично. Некоторые позиции ещё подбираются.
+        </p>
+      <% end %>
+    </div>
+
+    <div class="info-card">
+      <span class="card-label">Статус оплаты</span>
+
+      <span class="status-badge <%= @order_request.paid? ? 'status-success' : 'status-pending' %>">
+        <%= t("enums.order_request.payment_status.#{@order_request.payment_status}") %>
+      </span>
+    </div>
+
+  </section>
+
+  <section class="info-card">
+    <h2>Информация о покупателе</h2>
+
+    <div class="details-grid">
+      <div class="detail-item">
+        <span>Наименование</span>
+        <strong><%= @order_request.customer.name %></strong>
+      </div>
+
+      <div class="detail-item">
+        <span>ИНН</span>
+        <strong><%= @order_request.customer.inn %></strong>
+      </div>
+
+      <div class="detail-item">
+        <span>КПП</span>
+        <strong><%= @order_request.customer.kpp.presence || "—" %></strong>
+      </div>
+
+      <div class="detail-item">
+        <span>Email</span>
+        <strong><%= @order_request.customer.email.presence || "—" %></strong>
+      </div>
+
+      <div class="detail-item detail-wide">
+        <span>Адрес</span>
+        <strong><%= @order_request.customer.address %></strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="info-card">
+    <div class="section-heading">
+      <div>
+        <h2>Позиции заявки</h2>
+        <p class="section-description">
+          Всего позиций: <%= @order_request.total_items_count %>
+        </p>
+      </div>
+
+      <div class="position-summary">
+        <span class="summary-matched">
+          Подобрано: <%= @order_request.matched_items_count %>
+        </span>
+        <span class="summary-pending">
+          Ожидают: <%= @order_request.pending_items_count %>
+        </span>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="order-table">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Наименование</th>
+            <th>Количество</th>
+            <th>Поставщик</th>
+            <th>Артикул</th>
+            <th>Цена за единицу</th>
+            <th>Сумма</th>
+            <th>Срок отгрузки</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @order_items.each do |item| %>
+            <tr>
+              <td><%= item.position_number %></td>
+
+              <td class="product-name">
+                <%= item.client_name %>
+              </td>
+
+              <td>
+                <%= item.quantity.to_s("F").sub(/\.0+\z/, "") %> <%= item.unit %>
+              </td>
+
+              <td><%= item.supplier_name || "—" %></td>
+              <td><%= item.supplier_sku || "—" %></td>
+
+              <td class="money-cell">
+                <%= item.unit_price_kopecks ? format("%.2f", item.unit_price_kopecks / 100.0) + " ₽" : "—" %>
+              </td>
+
+              <td class="money-cell">
+                <%= item.line_total_kopecks ? format("%.2f", item.line_total_kopecks) + " ₽" : "—" %>
+              </td>
+
+              <td><%= item.shipping_eta || "—" %></td>
+
+              <td>
+                <span class="status-badge <%= item.matched? ? 'status-success' : 'status-pending' %>">
+                  <%= t("enums.order_item.status.#{item.status}") %>
+                </span>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="total-card">
+    <div>
+      <span class="card-label">Итоговая сумма подобранных позиций</span>
+      <div class="total-amount">
+        <%= format("%.2f", @order_request.total_kopecks) %> ₽
+      </div>
+      <p class="total-hint">
+        Сумма рассчитана только по подобранным позициям.
+      </p>
+    </div>
+
+    <div class="total-progress">
+      <div class="progress-text">
+        <span>Подбор товаров</span>
+        <strong>
+          <%= @order_request.matched_items_count %>
+          из
+          <%= @order_request.total_items_count %>
+        </strong>
+      </div>
+
+      <div class="progress-track">
+        <div
+          class="progress-fill"
+          style="width: <%= @order_request.total_items_count.zero? ? 0 : (@order_request.matched_items_count.to_f / @order_request.total_items_count * 100) %>%">
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
