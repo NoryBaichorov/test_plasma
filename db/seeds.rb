@@ -116,4 +116,50 @@ create_demo_order(
   [1, 2, 3, 4, 5]
 )
 
+# Заявка 853936: полностью готовая заявка (10/10)
+new_number = "853936"
+
+raise "Заявка #{new_number} уже существует!" if OrderRequest.exists?(number: new_number)
+
+OrderRequest.transaction do
+  new_order = OrderRequest.create!(
+    customer: customer,
+    number: new_number,
+    processing_status: "offer_prepared",
+    payment_status: "unpaid",
+    currency: data.fetch("currency"),
+    payer: payer.deep_dup,
+    invoice_number: "DEMO-#{new_number}",
+    invoice_is_training: true,
+    invoice_note: "Демонстрационный учебный счёт."
+  )
+
+  data.fetch("items").each do |item|
+    attributes = {
+      position_number: item.fetch("id"),
+      client_name: item.fetch("clientName"),
+      supplier_name: item["supplierName"],
+      supplier_sku: item["supplierSku"],
+      quantity: item.fetch("quantity"),
+      unit: item.fetch("unit"),
+      unit_price_kopecks: item["unitPriceKopecks"],
+      shipping_eta: item["shippingEta"],
+      status: "matched"
+    }
+
+    if item.fetch("status") == "pending"
+      attributes.merge!(
+        supplier_name: "ООО Учебный поставщик",
+        supplier_sku: "TR-DN160-110-45",
+        unit_price_kopecks: 125000,
+        shipping_eta: "3–5 рабочих дней"
+      )
+    end
+
+    new_order.order_items.create!(attributes)
+  end
+
+  puts "Демонстрационная заявка #{new_number} успешно создана."
+end
+
 puts "Демонстрационная заявка успешно загружена."

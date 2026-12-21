@@ -71,45 +71,41 @@
     </div>
     </section>
 
-<section class="status-grid">
-  <div class="info-card">
-    <span class="card-label">Статус оплаты</span>
-
-    <span class="status-badge <%= @order_request.paid? ? 'status-success' : 'status-pending' %>">
-      <%= t("enums.order_request.payment_status.#{@order_request.payment_status}") %>
-    </span>
-  </div>
-</section>
-
   <section class="info-card">
-    <h2>Информация о покупателе</h2>
+    <h2>Реквизиты плательщика</h2>
 
     <div class="details-grid">
-      <div class="detail-item">
+        <div class="detail-item">
         <span>Наименование</span>
-        <strong><%= @order_request.customer.name %></strong>
-      </div>
+        <strong><%= @order_request.payer["name"].presence || "—" %></strong>
+        </div>
 
-      <div class="detail-item">
+        <div class="detail-item">
         <span>ИНН</span>
-        <strong><%= @order_request.customer.inn %></strong>
-      </div>
+        <strong><%= @order_request.payer["inn"].presence || "—" %></strong>
+        </div>
 
-      <div class="detail-item">
+        <div class="detail-item">
         <span>КПП</span>
-        <strong><%= @order_request.customer.kpp.presence || "—" %></strong>
-      </div>
+        <strong><%= @order_request.payer["kpp"].presence || "—" %></strong>
+        </div>
 
-      <div class="detail-item">
+        <div class="detail-item">
         <span>Email</span>
-        <strong><%= @order_request.customer.email.presence || "—" %></strong>
-      </div>
+        <strong><%= @order_request.payer["email"].presence || "—" %></strong>
+        </div>
 
-      <div class="detail-item detail-wide">
+        <div class="detail-item detail-wide">
         <span>Адрес</span>
-        <strong><%= @order_request.customer.address %></strong>
-      </div>
+        <strong><%= @order_request.payer["address"].presence || "—" %></strong>
+        </div>
     </div>
+
+    <% if @order_request.payer["isFictional"] %>
+        <div class="notice-box" style="margin-top: 20px;">
+        Учебные реквизиты. Не предназначены для реальных платежей.
+        </div>
+    <% end %>
   </section>
 
   <section class="info-card">
@@ -160,15 +156,28 @@
                 <%= item.quantity.to_s("F").sub(/\.0+\z/, "") %> <%= item.unit %>
               </td>
 
-              <td><%= item.supplier_name || "—" %></td>
-              <td><%= item.supplier_sku || "—" %></td>
-
-              <td class="money-cell">
-                <%= item.unit_price_kopecks ? format("%.2f", item.unit_price_kopecks / 100.0) + " ₽" : "—" %>
+              <td>
+                <%= item.matched? ? item.supplier_name : "Подбор ожидается" %>
+              </td>
+              
+              <td>
+                <%= item.matched? ? (item.supplier_sku.presence || "—") : "—" %>
               </td>
 
               <td class="money-cell">
-                <%= item.line_total_kopecks ? format("%.2f", item.line_total_kopecks) + " ₽" : "—" %>
+                <% if item.matched? && item.unit_price_kopecks.present? %>
+                    <%= format("%.2f", item.unit_price_kopecks / 100.0) %> ₽
+                <% else %>
+                    —
+                <% end %>
+              </td>
+
+              <td class="money-cell">
+                <% if item.matched? && item.line_total_kopecks.present? %>
+                    <%= format("%.2f", item.line_total_kopecks) %> ₽
+                <% else %>
+                    —
+                <% end %>
               </td>
 
               <td><%= item.shipping_eta || "—" %></td>
@@ -187,31 +196,59 @@
 
   <section class="total-card">
     <div>
-      <span class="card-label">Итоговая сумма подобранных позиций</span>
-      <div class="total-amount">
-        <%= format("%.2f", @order_request.total_kopecks) %> ₽
-      </div>
-      <p class="total-hint">
-        Сумма рассчитана только по подобранным позициям.
-      </p>
+        <span class="card-label">
+        <% if @order_request.matched_items_count.zero? %>
+            Стоимость заявки
+        <% elsif @order_request.pending_items_count.positive? %>
+            Предварительная стоимость
+        <% else %>
+            Итоговая стоимость
+        <% end %>
+        </span>
+
+        <% if @order_request.matched_items_count.zero? %>
+        <div class="total-amount">
+            Ожидается подбор
+        </div>
+
+        <p class="total-hint">
+            Стоимость появится после подбора товаров.
+        </p>
+
+        <% else %>
+        <div class="total-amount">
+            <%= format("%.2f", @order_request.total_kopecks) %> ₽
+        </div>
+
+        <% if @order_request.pending_items_count.positive? %>
+            <p class="total-hint">
+            Сумма рассчитана только по подобранным позициям.
+            После подбора остальных товаров она может измениться.
+            </p>
+        <% else %>
+            <p class="total-hint">
+            Все позиции заявки подобраны.
+            </p>
+        <% end %>
+        <% end %>
     </div>
 
     <div class="total-progress">
-      <div class="progress-text">
+        <div class="progress-text">
         <span>Подбор товаров</span>
         <strong>
-          <%= @order_request.matched_items_count %>
-          из
-          <%= @order_request.total_items_count %>
+            <%= @order_request.matched_items_count %>
+            из
+            <%= @order_request.total_items_count %>
         </strong>
-      </div>
-
-      <div class="progress-track">
-        <div
-          class="progress-fill"
-          style="width: <%= @order_request.total_items_count.zero? ? 0 : (@order_request.matched_items_count.to_f / @order_request.total_items_count * 100) %>%">
         </div>
-      </div>
+
+        <div class="progress-track">
+        <div
+            class="progress-fill"
+            style="width: <%= @order_request.total_items_count.zero? ? 0 : (@order_request.matched_items_count.to_f / @order_request.total_items_count * 100) %>%">
+        </div>
+        </div>
     </div>
   </section>
 <%= link_to "Скачать счёт PDF", order_invoice_path(@order_request.number), class: "invoice-download" %>
