@@ -1,3 +1,4 @@
+
 * {
   box-sizing: border-box;
 }
@@ -286,4 +287,256 @@ h2 {
   .detail-wide {
     grid-column: auto;
   }
+}
+
+.processing-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 30px 0;
+}
+
+.processing-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.step-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #edf0f4;
+  color: #778397;
+  font-weight: 700;
+}
+
+.step-completed {
+  background: #e7f6ed;
+  color: #21834c;
+}
+
+.step-current {
+  background: #eaf1ff;
+  color: #315fba;
+  outline: 3px solid #dce8ff;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.step-content strong {
+  font-size: 13px;
+}
+
+.step-description {
+  color: #778397;
+  font-size: 12px;
+}
+
+.notice-box {
+  padding: 14px 16px;
+  background: #fff7e8;
+  border: 1px solid #f5dfb8;
+  border-radius: 8px;
+  color: #8b641e;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .processing-steps {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .processing-step {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+}
+
+/*pdf-button*/
+.invoice-download {
+  display: inline-block;
+  margin-top: 20px;
+  padding: 12px 20px;
+  background: #315fba;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.invoice-download:hover {
+  background: #244b96;
+}
+
+/*index.html.erb*/
+.page-heading {
+  margin: 35px 0 25px;
+}
+
+.page-heading h1 {
+  margin-bottom: 8px;
+  font-size: 28px;
+}
+
+.page-heading p {
+  color: #778397;
+  margin: 0;
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.order-card {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e5e9ef;
+  border-radius: 12px;
+}
+
+.order-card-header,
+.order-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.order-card-header h2 {
+  margin: 5px 0 0;
+  font-size: 20px;
+}
+
+.order-card-info {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  padding: 22px 0;
+  margin-top: 18px;
+  border-top: 1px solid #edf0f4;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.order-card-info > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.card-label {
+  display: block;
+  color: #778397;
+  font-size: 12px;
+  margin-bottom: 5px;
+}
+
+.order-card-info strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.order-total {
+  font-size: 19px;
+}
+
+.order-link {
+  display: inline-block;
+  padding: 11px 18px;
+  background: #315fba;
+  color: #fff;
+  border-radius: 7px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.order-link:hover {
+  background: #244b96;
+  color: #fff;
+}
+
+.order-card-footer {
+  padding-top: 18px;
+}
+
+.index-container {
+  max-width: 1180px;
+  width: calc(100% - 64px);
+  padding-top: 30px;
+}
+
+/* Адаптация главной страницы */
+
+@media (max-width: 768px) {
+  .index-container {
+    width: calc(100% - 32px);
+    padding-top: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .order-card-info {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 450px) {
+  .order-card {
+    padding: 16px;
+  }
+
+  .order-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .order-card-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .order-link {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+/* Навигация назад */
+
+.back-navigation {
+  margin-bottom: 24px;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #315fba;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.back-link:hover {
+  color: #244b96;
+  text-decoration: underline;
+}
+
+.back-link span {
+  font-size: 20px;
+  line-height: 1;
 }

@@ -1,4 +1,11 @@
 <div class="page-container">
+    
+    <div class="back-navigation">
+    <%= link_to root_path, class: "back-link" do %>
+        <span aria-hidden="true">←</span>
+        Назад к заявкам
+    <% end %>
+    </div>
 
   <header class="page-header">
     <div>
@@ -10,31 +17,69 @@
     </div>
   </header>
 
-  <section class="status-grid">
+    <section class="info-card">
+        <h2>Ход обработки заявки</h2>
 
+        <% statuses = OrderRequest.processing_statuses.keys %>
+        <% current_index = statuses.index(@order_request.processing_status) %>
+
+        <div class="processing-steps">
+            <% statuses.each_with_index do |status, index| %>
+            <% completed = index < current_index %>
+            <% current = index == current_index %>
+
+            <div class="processing-step">
+                <div class="step-indicator <%= completed ? 'step-completed' : (current ? 'step-current' : '') %>">
+                <%= completed ? "✓" : index + 1 %>
+                </div>
+
+                <div class="step-content">
+                <strong>
+                    <%= t("enums.order_request.processing_status.#{status}") %>
+                </strong>
+
+                <% if current %>
+                    <span class="step-description">Текущий этап</span>
+                <% elsif completed %>
+                    <span class="step-description">Завершено</span>
+                <% else %>
+                    <span class="step-description">Предстоит</span>
+                <% end %>
+                </div>
+            </div>
+            <% end %>
+        </div>
+
+        <% if @order_request.processing_status == "offer_prepared" && @order_request.pending_items_count > 0 %>
+            <div class="notice-box">
+            Предложение подготовлено частично. Подобрано
+            <strong><%= @order_request.matched_items_count %></strong>
+            из
+            <strong><%= @order_request.total_items_count %></strong>
+            позиций. Остальные товары ещё подбираются.
+            </div>
+        <% end %>
+    </section>
+
+    <section class="status-grid">
     <div class="info-card">
-      <span class="card-label">Статус обработки</span>
+        <span class="card-label">Статус оплаты</span>
 
-      <span class="status-badge status-processing">
-        <%= t("enums.order_request.processing_status.#{@order_request.processing_status}") %>
-      </span>
-
-      <% if @order_request.processing_status == "offer_prepared" && @order_request.pending_items_count > 0 %>
-        <p class="card-hint">
-          Предложение подготовлено частично. Некоторые позиции ещё подбираются.
-        </p>
-      <% end %>
-    </div>
-
-    <div class="info-card">
-      <span class="card-label">Статус оплаты</span>
-
-      <span class="status-badge <%= @order_request.paid? ? 'status-success' : 'status-pending' %>">
+        <span class="status-badge <%= @order_request.paid? ? 'status-success' : 'status-pending' %>">
         <%= t("enums.order_request.payment_status.#{@order_request.payment_status}") %>
-      </span>
+        </span>
     </div>
+    </section>
 
-  </section>
+<section class="status-grid">
+  <div class="info-card">
+    <span class="card-label">Статус оплаты</span>
+
+    <span class="status-badge <%= @order_request.paid? ? 'status-success' : 'status-pending' %>">
+      <%= t("enums.order_request.payment_status.#{@order_request.payment_status}") %>
+    </span>
+  </div>
+</section>
 
   <section class="info-card">
     <h2>Информация о покупателе</h2>
@@ -169,5 +214,5 @@
       </div>
     </div>
   </section>
-
+<%= link_to "Скачать счёт PDF", order_invoice_path(@order_request.number), class: "invoice-download" %>
 </div>

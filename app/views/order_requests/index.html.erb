@@ -1,0 +1,76 @@
+<div class="page-container index-container">
+  <div class="page-heading">
+    <div>
+      <h1>Кабинет покупателя</h1>
+      <p>Отслеживайте обработку заявок и получайте предложения.</p>
+    </div>
+  </div>
+
+  <div class="orders-list">
+    <% @order_requests.each do |order| %>
+      <div class="order-card">
+        <div class="order-card-header">
+          <div>
+            <span class="card-label">Заявка</span>
+            <h2>№ <%= order.number %></h2>
+          </div>
+
+          <span class="status-badge <%= order.completed? ? 'status-success' : 'status-pending' %>">
+            <%= t("enums.order_request.processing_status.#{order.processing_status}") %>
+          </span>
+        </div>
+
+        <div class="order-card-info">
+          <div>
+            <span class="card-label">Покупатель</span>
+            <strong><%= order.customer.name %></strong>
+          </div>
+
+          <div>
+            <span class="card-label">Дата заявки</span>
+            <strong><%= order.created_at.strftime("%d.%m.%Y") %></strong>
+          </div>
+
+          <div>
+            <span class="card-label">Подобрано позиций</span>
+            <strong>
+              <%= order.matched_items_count %> из <%= order.total_items_count %>
+            </strong>
+          </div>
+
+          <div>
+            <span class="card-label">Оплата</span>
+            <strong>
+              <%= t("enums.order_request.payment_status.#{order.payment_status}") %>
+            </strong>
+          </div>
+        </div>
+
+        <div class="order-card-footer">
+          <div>
+            <span class="card-label">Предварительная сумма</span>
+            <strong class="order-total">
+              <%= number_to_currency(
+                order.total_kopecks,
+                unit: "₽",
+                separator: ",",
+                delimiter: " ",
+                format: "%n %u"
+              ) %>
+            </strong>
+          </div>
+
+          <%= link_to "Открыть заявку",
+                      order_path(order.number),
+                      class: "order-link" %>
+        </div>
+      </div>
+    <% end %>
+
+    <% if @order_requests.empty? %>
+      <div class="info-card">
+        Заявок пока нет.
+      </div>
+    <% end %>
+  </div>
+</div>

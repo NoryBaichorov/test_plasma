@@ -58,4 +58,62 @@ data.fetch("items").each do |item|
   order_item.save!
 end
 
+
+# Создание дополнительных демонстрационных заявок
+def create_demo_order(source, number, processing_status, matched_positions)
+  order = OrderRequest.find_or_initialize_by(number: number)
+
+  order.assign_attributes(
+    customer: source.customer,
+    processing_status: processing_status,
+    payment_status: "unpaid",
+    currency: source.currency,
+    payer: source.payer.deep_dup,
+    invoice_number: "DEMO-#{number}",
+    invoice_is_training: true,
+    invoice_note: "Демонстрационный учебный счёт."
+  )
+
+  order.save!
+
+  source.order_items.order(:position_number).each do |source_item|
+    matched = matched_positions.include?(source_item.position_number)
+
+    item = order.order_items.find_or_initialize_by(
+      position_number: source_item.position_number
+    )
+
+    item.assign_attributes(
+      client_name: source_item.client_name,
+      supplier_name: matched ? source_item.supplier_name : nil,
+      supplier_sku: matched ? source_item.supplier_sku : nil,
+      quantity: source_item.quantity,
+      unit: source_item.unit,
+      unit_price_kopecks: matched ? source_item.unit_price_kopecks : nil,
+      shipping_eta: matched ? source_item.shipping_eta : nil,
+      status: matched ? "matched" : "pending"
+    )
+
+    item.save!
+  end
+
+  puts "Создана демонстрационная заявка #{number}"
+end
+
+# Заявка 853934: только что получена
+create_demo_order(
+  order_request,
+  "853934",
+  "received",
+  []
+)
+
+# Заявка 853935: подобрана половина товаров
+create_demo_order(
+  order_request,
+  "853935",
+  "processing",
+  [1, 2, 3, 4, 5]
+)
+
 puts "Демонстрационная заявка успешно загружена."
