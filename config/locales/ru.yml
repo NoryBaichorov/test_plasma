@@ -1,0 +1,23 @@
+ru:
+  activerecord:
+    attributes:
+      order_request:
+        processing_status: "Статус обработки"
+        payment_status: "Статус оплаты"
+      order_item:
+        status: "Статус позиции"
+
+  enums:
+    order_request:
+      processing_status:
+        received: "Заявка получена"
+        processing: "Подбираем товары"
+        offer_prepared: "Предложение подготовлено"
+        completed: "Обработка завершена"
+      payment_status:
+        unpaid: "Не оплачено"
+        paid: "Оплачено"
+    order_item:
+      status:
+        matched: "Товар подобран"
+        pending: "Ожидает подбора"
