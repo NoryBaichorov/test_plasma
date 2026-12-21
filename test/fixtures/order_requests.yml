@@ -1,0 +1,23 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  customer: one
+  number: MyString
+  processing_status: MyString
+  payment_status: MyString
+  currency: MyString
+  payer: 
+  invoice_number: MyString
+  invoice_is_training: false
+  invoice_note: MyText
+
+two:
+  customer: two
+  number: MyString
+  processing_status: MyString
+  payment_status: MyString
+  currency: MyString
+  payer: 
+  invoice_number: MyString
+  invoice_is_training: false
+  invoice_note: MyText
