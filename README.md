@@ -7,8 +7,6 @@
 
 **Демо:** [Открыть приложение](https://test-plasma.onrender.com/)
 
-**Репозиторий:** https://github.com/NoryBaichorov/test_plasma
-
 ## Возможности
 
 - Просмотр списка заявок и их статусов.
